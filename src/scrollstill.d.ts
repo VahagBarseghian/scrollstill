@@ -20,6 +20,7 @@ export interface Sequence {
   /** Back to the two stills, with nothing left in memory */
   stop(): void;
 }
+/** Null when the two stills stay: the visitor asks for less motion or fewer bytes, or the markup lacks something */
 export function scrollstill(section: HTMLElement, options?: Options): Sequence | null;
 export function start(root?: ParentNode): void;
 export function order(count: number): number[];

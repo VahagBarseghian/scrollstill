@@ -10,5 +10,5 @@ First version.
 - Images that arrive from the widest gap to the narrowest, and a ceiling on memory.
 - Stills for a visitor who asks for less motion or fewer bytes, and a dozen images without a script.
 - Keys, a link to skip the pictures, and words that come and go.
-- A command that prepares the images from a film, within a budget.
+- A command that prepares the images from a film or from numbered pictures, within a budget. Films held upright and stretched pixels keep their shape.
 - A demonstration page and its film.

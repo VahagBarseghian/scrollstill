@@ -8,7 +8,7 @@ A film that a page plays as it scrolls, from images prepared in advance. It goes
 
 ## Start in a minute
 
-You need Node 22 or later and [ffmpeg](https://ffmpeg.org/), only to prepare the images. The page itself needs neither.
+You need Node 22 or later and [ffmpeg](https://ffmpeg.org/) 5.1 or later, only to prepare the images. The page itself needs neither.
 
 ```sh
 npx github:VahagBarseghian/scrollstill film.mp4 --out house
@@ -27,6 +27,8 @@ Paste that markup into your page, write the two descriptions, and add the style 
 <link rel="stylesheet" href="scrollstill.css">
 <script type="module" src="scrollstill.js"></script>
 ```
+
+Then look at the page through a server, for example `npx serve`. Opened straight from the disk, a page may not load the script, and you see the two still images.
 
 No film at hand? The repository holds one: `demo/film/house.mp4`.
 
@@ -66,7 +68,7 @@ scrollstill film.mp4 --first 0:01.5 --last 0:08 --budget 1.5MB --out house --bas
 | --- | --- | --- |
 | `--first`, `--last` | the images to begin and end with, as times in the film | the whole film |
 | `--budget` | what all the images may weigh together; the quality follows | `2.5MB` |
-| `--frames` | how many images | counted from the movement in the film, between 24 and 120 |
+| `--frames` | how many images | counted from the movement in the film, from 24 to 120, or all of them in a shorter film |
 | `--width`, `--small` | width of the images, and of a second set for phones | `1280`, `720` |
 | `--format` | `webp`, `avif`, or `jpg` | `webp` |
 | `--background` | a colour behind a film that has transparency | none |
@@ -74,7 +76,9 @@ scrollstill film.mp4 --first 0:01.5 --last 0:08 --budget 1.5MB --out house --bas
 
 The number of images follows the picture, not the clock. The tool compares the images of the film two by two and keeps as few as it can without a step that the eye would see. The first and the last are also saved at a higher quality, because they are seen at rest.
 
-A `%04d.png` pattern works in place of a film, for images that come straight from a renderer.
+A pattern such as `shots/house_%04d.png` works in place of a film, for images that come straight from a renderer.
+
+A second run replaces the images of the first. In a folder that holds pictures it did not write, the command stops and touches nothing.
 
 ## Set the page
 
@@ -105,8 +109,10 @@ To start a sequence yourself, load the script with `?manual` and call it:
 ```js
 import { scrollstill } from './scrollstill.js?manual';
 const film = scrollstill(document.querySelector('#house'), { memory: 48 });
-film.stop();  // back to the two stills, with nothing left in memory
+film?.stop();  // back to the two stills, with nothing left in memory
 ```
+
+The call gives `null` when the two stills stay, because the visitor asks for less motion or fewer bytes.
 
 ## A film that melts into the page
 
@@ -115,6 +121,8 @@ Give the film the background of your page. The edges fade on their own, but a di
 ## Limits
 
 - One film of 64 images is a pleasure; five on one page are a burden. Keep it for the moment that deserves it.
+- The page itself must scroll, not a box inside it. A parent with `overflow: hidden` stops the stage from staying in place: write `overflow: clip` instead.
+- A film in HDR, as many telephones record, comes out paler than it is. The command says so; convert the film first.
 - The film is seen whole on every screen. On a phone held upright, a wide film is therefore small. Prepare a second film, taller, if it matters.
 - The path without a script needs scroll-driven animations. Chrome and Edge have them, and Safari since version 26. Elsewhere, the visitor sees the two ends.
 - We tested it in Chrome on Windows. The code uses nothing that current Safari and Firefox lack, but we have not measured it there. Tell us what you see.

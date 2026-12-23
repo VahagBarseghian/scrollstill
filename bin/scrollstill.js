@@ -20,6 +20,7 @@ const HELP = `scrollstill <film> [options]
   --help                this text
 
   scrollstill house.mp4 --first 0 --last 8 --out public/house --base /house
+  scrollstill "renders/%04d.png" --background "#FFF4E2" --out house
 `;
 const stop = (m) => { process.stderr.write(`scrollstill: ${m}\n`); process.exit(2); };
 let o, films;
@@ -29,7 +30,6 @@ try {
 } catch (e) { stop(e.message); }
 if (o.help || !films.length) { process.stdout.write(HELP); process.exit(0); }
 if (films.length > 1) stop('one film at a time');
-for (const k of ['width', 'small']) if (o[k] !== undefined && !(o[k] = Number(o[k]), o[k] >= 0)) stop(`--${k} takes a number of pixels`);
 
 try {
   const kb = (b) => `${Math.round(b / 1024).toLocaleString('en-GB')} kB`, out = o.out ?? 'frames';

@@ -4,6 +4,8 @@
  */
 
 const less = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+/** Has the visitor asked for less motion, or for fewer bytes? */
+const calm = () => Boolean(less?.matches || globalThis.navigator?.connection?.saveData);
 
 /** The order in which frames arrive: the two ends, then the middle, then the middles of what is left. */
 export function order(count) {
@@ -23,7 +25,7 @@ export function frameAt(progress, count, hold = 0.06) {
 /** How many decoded frames may stay in memory. Never fewer than five, never more than there are. */
 export const allowance = (megabytes, width, height, count) => Math.min(count, Math.max(5, Math.floor((megabytes * 1048576) / (width * height * 4))));
 
-/** Starts one sequence. Returns { progress, frame, stop() }, or null when the stills should stay. */
+/** Starts one sequence. Returns { progress, frame, decoded, stop() }, or null when the stills stay: less motion, fewer bytes, or markup that lacks something. */
 export function scrollstill(section, options = {}) {
   const d = section.dataset, stage = section.querySelector('.scrollstill-stage'), [first, last] = stage?.querySelectorAll('img') ?? [];
   const o = {
@@ -33,6 +35,8 @@ export function scrollstill(section, options = {}) {
     parallel: 4, ...options,
   };
   if (!first || !last || !o.frames || !(o.count > 1)) { console.warn('Scrollstill needs a stage with two images, the address of the frames, and their count.', section); return null; }
+
+  if (calm()) return null;
 
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { alpha: false });
   const words = [...section.querySelectorAll('.scrollstill-words > *')].map((e) => { const s = getComputedStyle(e); return { e, from: +(s.getPropertyValue('--from') || 0), to: +(s.getPropertyValue('--to') || 1) }; }), queue = order(o.count);
@@ -51,7 +55,7 @@ export function scrollstill(section, options = {}) {
       if (!r.ok) throw new Error(r.status);
       files[i] = await r.blob();
       if (Math.abs(i - want) <= keep / 2 || shown < 0) decode(i);
-    } catch { if (!out.signal.aborted && ++failed > 3) stop(); } finally { busy--; fetchNext(); }
+    } catch { if (!out.signal.aborted && ++failed >= Math.min(4, o.count)) stop(); } finally { busy--; fetchNext(); }
   };
   const decode = async (i) => {
     if (!files[i] || open.has(i) || decoding.has(i) || decoding.size > 2) return;
@@ -129,6 +133,7 @@ export function scrollstill(section, options = {}) {
   for (const [k, v] of [['tabindex', '0'], ['role', 'group'], ['aria-label', d.label ?? first.alt], ['aria-keyshortcuts', 'ArrowLeft ArrowRight Home End']]) stage.setAttribute(k, v);
   section.dataset.ready = '';
   for (const [on, what, f] of [[window, 'scroll', wake], [window, 'resize', wake], [stage, 'keydown', key]]) on.addEventListener(what, f, { signal: out.signal, passive: what !== 'keydown' });
+  less?.addEventListener('change', () => less.matches && stop(), { signal: out.signal });
   eye.observe(section);
   live.set(section, handle);
   return handle;
@@ -138,7 +143,7 @@ const live = new Map();
 /** Starts every sequence of the page, or gives the stills back to someone who asks for less motion or fewer bytes. */
 export function start(root = document) {
   for (const s of root.querySelectorAll('[data-scrollstill]')) {
-    if (less.matches || navigator.connection?.saveData) live.get(s)?.stop(); else if (!live.has(s)) scrollstill(s);
+    if (calm()) live.get(s)?.stop(); else if (!live.has(s)) scrollstill(s);
   }
 }
 if (typeof document !== 'undefined' && !new URL(import.meta.url).searchParams.has('manual')) { start(); less.addEventListener('change', () => start()); }

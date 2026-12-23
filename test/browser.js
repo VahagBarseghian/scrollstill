@@ -14,7 +14,7 @@ export function find() {
 }
 const root = fileURLToPath(new URL('..', import.meta.url)), types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
 export async function open() {
-  const server = createServer((q, a) => { try { const f = join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); a.writeHead(200, { 'content-type': types[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)); } catch { a.writeHead(404).end(); } });
+  const server = createServer((q, a) => { try { const f = join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); const body = readFileSync(f); a.writeHead(200, { 'content-type': types[extname(f)] ?? 'application/octet-stream' }).end(body); } catch { a.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const home = mkdtempSync(join(tmpdir(), 'scrollstill-')), child = spawn(find(), ['--headless', '--remote-debugging-port=0', `--user-data-dir=${home}`, '--no-first-run', '--mute-audio', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const address = await new Promise((r) => { let s = ''; child.stderr.on('data', (d) => { s += d; const m = s.match(/listening on (ws:\S+)/); if (m) r(m[1]); }); });

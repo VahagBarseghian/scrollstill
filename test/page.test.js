@@ -40,6 +40,17 @@ test('less motion: two stills, no canvas, no long scroll, even when it is asked 
   await p.media(false); await p.until(`'ready' in house.dataset`); await p.media(true); await p.until(still);
   await p.close();
 });
+test('a sequence that you start yourself keeps the same promises: less motion, and missing images', { skip, timeout: 60000 }, async () => {
+  const p = await browser.page('/examples/hour/', { reduce: true });
+  await p.until(`document.readyState === 'complete' && !document.getElementById('hour')`);
+  const call = (more = '{}') => `import('/src/scrollstill.js?manual').then((m) => { window.film = m.scrollstill(document.getElementById('house'), ${more}); return film === null; })`;
+  const house = `document.getElementById('house')`;
+  assert.equal(await p.run(call()), true); assert.equal(await p.run(`'ready' in ${house}.dataset`), false);
+  await p.media(false); assert.equal(await p.run(call()), false); await p.until(`document.querySelector('.scrollstill canvas')`);
+  await p.media(true); await p.until(`!('ready' in ${house}.dataset) && !document.querySelector('.scrollstill canvas')`);
+  await p.media(false); assert.equal(await p.run(call(`{ frames: '/nowhere/###.webp', small: '/nowhere/###.webp' }`)), false); await p.until(`!('ready' in ${house}.dataset)`);
+  await p.close();
+});
 test('on a phone, nothing sticks out, with the film and without it', { skip, timeout: 60000 }, async () => {
   for (const reduce of [false, true]) {
     const p = await browser.page('/demo/', { width: 390, height: 844, reduce });
