@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something else that follows the film</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../src/scrollstill.css">
+<style>
+  /* The page turns towards evening with the film. The edges of the pictures are melted, so they follow. */
+  body { margin: 0; color: #101416; background: #FFF4E2; font: 18px/1.5 Helvetica, Arial, sans-serif; }
+  h1 { margin: 0; padding: 40px clamp(16px, 5vw, 80px); font-weight: 400; font-size: 40px; line-height: 1.1; max-width: 16em; }
+  #house { --scrollstill-length: 240vh; }
+  #hour { position: sticky; top: 0; z-index: 4; width: max-content; margin: 0; padding: 20px clamp(16px, 5vw, 80px); font-size: 28px; font-variant-numeric: tabular-nums; }
+  footer { padding: 80px clamp(16px, 5vw, 80px); }
+</style>
+</head>
+<body>
+<h1>The hour comes from the same scroll as the house</h1>
+<p id="hour" aria-hidden="true">09:30</p>
+<section class="scrollstill" id="house" data-scrollstill="../../demo/house/1280/###.webp" data-small="../../demo/house/720/###.webp" data-count="64">
+  <div class="scrollstill-stage">
+    <img src="../../demo/house/first.webp" width="1280" height="800" alt="The plan of a house at half past nine.">
+    <img src="../../demo/house/last.webp" width="1280" height="800" alt="The same house, built, at five in the afternoon." loading="lazy">
+  </div>
+</section>
+<footer>The film runs from 09:30 to 17:00 on 21 March, in Yerevan.</footer>
+<script type="module">
+  import { scrollstill } from '../../src/scrollstill.js?manual'; // ?manual: nothing starts on its own
+  const house = document.getElementById('house'), hour = document.getElementById('hour');
+
+  house.addEventListener('scrollstill', ({ detail }) => {
+    const minutes = Math.round(570 + (detail.frame / 63) * 450);
+    hour.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) hour.remove(); else scrollstill(house);
+</script>
+</body>
+</html>

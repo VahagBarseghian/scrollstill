@@ -1,0 +1,19 @@
+{
+  "name": "scrollstill",
+  "version": "1.0.0",
+  "description": "A film that a page plays as it scrolls, from images prepared in advance. Both ways, light in memory, with or without a script.",
+  "type": "module",
+  "main": "./src/scrollstill.js",
+  "exports": { ".": { "types": "./src/scrollstill.d.ts", "default": "./src/scrollstill.js" }, "./style.css": "./src/scrollstill.css", "./prepare": "./src/prepare.js", "./package.json": "./package.json" },
+  "types": "./src/scrollstill.d.ts",
+  "bin": { "scrollstill": "bin/scrollstill.js" },
+  "files": ["src", "bin"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"test/*.test.js\"" },
+  "keywords": ["scroll", "scroll-animation", "image-sequence", "scrollytelling", "ffmpeg", "canvas", "reduced-motion", "accessibility", "architecture", "product-page"],
+  "author": "Vahag Barseghian (https://visuaura.com/)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/VahagBarseghian/scrollstill.git" },
+  "homepage": "https://github.com/VahagBarseghian/scrollstill#readme",
+  "bugs": "https://github.com/VahagBarseghian/scrollstill/issues"
+}

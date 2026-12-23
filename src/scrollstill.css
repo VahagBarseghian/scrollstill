@@ -1,0 +1,54 @@
+/*
+ * Scrollstill 1.0.0. MIT. The page works in four ways, from the plainest to the fullest:
+ *   less motion, or an old browser and no script   the first and the last image, one after the other
+ *   no script                                      a dozen images from one sheet, turned by the scroll alone
+ *   script                                         every image, drawn on a canvas
+ *
+ * What you may set, on .scrollstill:
+ *   --scrollstill-ratio    width over height of the images                    1.6
+ *   --scrollstill-length   how far the visitor scrolls through the sequence   300vh
+ *   --scrollstill-height   height of the stage                                100svh
+ *   --scrollstill-top      where the stage stops, from the top                0px
+ *   --scrollstill-edge     how wide the edges melt into the page              9%
+ *   --scrollstill-words    where the words stand, from the top                74svh
+ */
+.scrollstill { position: relative; --h: var(--scrollstill-height, 100svh); --r: var(--scrollstill-ratio, 1.6); }
+.scrollstill-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; justify-items: center; }
+.scrollstill-stage > :is(img, canvas, .scrollstill-sheet) {
+  --e: var(--scrollstill-edge, 9%);
+  display: block; width: min(100%, var(--h) * var(--r)); height: auto; aspect-ratio: var(--r);
+  mask: linear-gradient(to right, #0000, #000 var(--e), #000 calc(100% - var(--e)), #0000), linear-gradient(#0000, #000 var(--e), #000 calc(100% - var(--e)), #0000);
+  mask-composite: intersect;
+}
+.scrollstill-stage:focus-visible { outline: 2px solid; outline-offset: -8px; }
+.scrollstill-stage > .scrollstill-sheet { display: none; overflow: clip; }
+.scrollstill-sheet img { display: block; width: 100%; height: auto; }
+.scrollstill-words { list-style: none; margin: 0; padding: 0; }
+.scrollstill-skip { position: absolute; z-index: 3; left: 16px; top: 16px; padding: 12px 16px; background: Canvas; color: CanvasText; }
+.scrollstill-skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
+
+/* With the script: a stage that stays, the canvas over the first image, and the last image over the canvas at the end. */
+.scrollstill[data-ready] { height: calc(var(--scrollstill-length, 300vh) + var(--h)); }
+.scrollstill[data-ready] > .scrollstill-stage { position: sticky; top: var(--scrollstill-top, 0px); height: var(--h); align-items: center; overflow: clip; }
+.scrollstill[data-ready] > .scrollstill-stage > * { grid-area: 1 / 1; }
+.scrollstill[data-ready] > .scrollstill-stage > img ~ img, .scrollstill-stage[data-playing] > img { opacity: 0; }
+.scrollstill-stage[data-end=first] > img:first-of-type, .scrollstill-stage[data-end=last] > img ~ img { opacity: 1 !important; z-index: 1; }
+.scrollstill[data-ready] > .scrollstill-words { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.scrollstill[data-ready] > .scrollstill-words > * { position: sticky; top: var(--scrollstill-words, 74svh); height: 0; opacity: 0; transition: opacity .3s; }
+.scrollstill[data-ready] > .scrollstill-words > [data-on] { opacity: 1; }
+
+/* Without a script. The sheet sits in a noscript element, so that it is only fetched here. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scrollstill:has(.scrollstill-sheet) { height: calc(var(--scrollstill-length, 300vh) + var(--h)); view-timeline: --scrollstill block; }
+    .scrollstill:has(.scrollstill-sheet) > .scrollstill-stage { position: sticky; top: var(--scrollstill-top, 0px); height: var(--h); align-items: center; }
+    .scrollstill:has(.scrollstill-sheet) > .scrollstill-stage > img { position: absolute; opacity: 0; }
+    .scrollstill:has(.scrollstill-sheet) > .scrollstill-stage > noscript { display: contents; } /* never with a script, where its words would show */
+    .scrollstill-stage .scrollstill-sheet { display: block; }
+    .scrollstill-sheet img { animation: scrollstill-turn steps(var(--count, 12), jump-none) both; animation-timeline: --scrollstill; animation-range: contain 6% contain 94%; }
+    .scrollstill:has(.scrollstill-sheet) > .scrollstill-words { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .scrollstill:has(.scrollstill-sheet) > .scrollstill-words > * { position: sticky; top: var(--scrollstill-words, 74svh); height: 0; opacity: 0; animation: scrollstill-say linear; animation-timeline: --scrollstill; animation-range: contain calc(var(--from, 0) * 100%) contain calc(var(--to, 1) * 100%); }
+  }
+}
+@keyframes scrollstill-turn { to { translate: 0 calc(-100% + 100% / var(--count, 12)); } }
+@keyframes scrollstill-say { 0%, 100% { opacity: 0; } 8%, 92% { opacity: 1; } }

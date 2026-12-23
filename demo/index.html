@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrollstill: scroll, and a plan becomes a house</title>
+<meta name="description" content="A film that a page plays as it scrolls, from images prepared in advance. Forwards and backwards, light in memory, with or without a script.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFF4E2'/%3E%3Cpath d='M7 10h18v12H7zM16 10v12' fill='none' stroke='%23101416' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="house/first.webp">
+<link rel="stylesheet" href="../src/scrollstill.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../src/scrollstill.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<header>
+  <a class="mark" href="https://visuaura.com/">VisuAura</a>
+  <a class="action" href="https://github.com/VahagBarseghian/scrollstill">Get the code</a>
+</header>
+<main>
+  <div class="opening">
+    <h1>Scroll, and a plan becomes a house</h1>
+    <p>Scrollstill plays a film as the page scrolls, from images prepared in advance. You choose the first and the last. The edges melt into the page.</p>
+  </div>
+
+  <section class="scrollstill" id="house" aria-label="A house, from its plan to its last hour of sun" data-scrollstill="house/1280/###.webp" data-small="house/720/###.webp" data-count="64" style="--scrollstill-ratio: 1.6">
+    <div class="scrollstill-stage">
+      <a class="scrollstill-skip" href="#sent">Skip the pictures</a>
+      <img src="house/first.webp" width="1280" height="800" alt="The plan of a house: two wings around a court with a pool, a table, and a stair.">
+      <img src="house/last.webp" width="1280" height="800" alt="The same house built, seen from above late in the day: plaster walls, a tree in the court, and a long shadow." loading="lazy">
+      <noscript><div class="scrollstill-sheet" style="--count: 12"><img src="house/sheet.webp" width="960" height="7200" alt=""></div></noscript>
+    </div>
+    <ul class="scrollstill-words">
+      <li style="--from: .04; --to: .2"><p>It begins as a drawing.</p></li>
+      <li style="--from: .28; --to: .48"><p>The walls rise at half past eleven.</p></li>
+      <li style="--from: .54; --to: .76"><p>The roofs close, and the tree grows.</p></li>
+      <li style="--from: .88; --to: 1"><p>By five, its shadow climbs the stairs.</p></li>
+    </ul>
+  </section>
+
+  <section class="plain" id="sent" aria-labelledby="sent-title">
+    <div class="aside">
+      <h2 id="sent-title">What it costs the visitor</h2>
+      <p>The images arrive a few at a time: the two ends, then the middle, then the gaps. Only those near the finger stay decoded, so a long film takes no more memory than a short one.</p>
+    </div>
+    <table>
+      <tbody>
+        <tr><th scope="row">Images in the sequence</th><td id="count">64</td></tr>
+        <tr><th scope="row">Sent to a wide screen</th><td id="bytes">1,388 kB</td></tr>
+        <tr><th scope="row">Sent to a phone</th><td>700 kB</td></tr>
+        <tr><th scope="row">Script and styles, compressed</th><td>5 kB</td></tr>
+        <tr><th scope="row">Decoded at one time, at most</th><td id="decoded">24 images, 94 MB</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="plain" aria-labelledby="ways-title">
+    <div class="aside">
+      <h2 id="ways-title">Everyone gets the house</h2>
+      <p>Each of these is part of the page you are on. Turn one on in your browser and scroll again.</p>
+    </div>
+    <dl>
+      <div><dt>With the keyboard</dt><dd>The usual keys scroll. With the picture in focus, left and right go one image at a time.</dd></div>
+      <div><dt>With less motion</dt><dd>The film steps aside. The first and the last image stay, one after the other.</dd></div>
+      <div><dt>Without a script</dt><dd>The scroll turns twelve images from one sheet. An older browser shows the two ends.</dd></div>
+    </dl>
+  </section>
+
+  <section class="plain" aria-labelledby="make-title">
+    <div class="aside">
+      <h2 id="make-title">Make yours from a film</h2>
+      <p>The command reads the film, counts how many images the movement needs, finds the quality that fits your budget, and writes the markup to paste.</p>
+    </div>
+    <pre tabindex="0" aria-label="The command and its answer"><code>$ npx github:VahagBarseghian/scrollstill film.mp4 --out house
+
+64 images in this part of the film, and all of them are needed.
+64 images of 1280 x 800 px, quality 86: 1,340 kB
+64 images of 720 px for phones: 651 kB
+The markup to paste is in house/snippet.html</code></pre>
+  </section>
+</main>
+<footer>
+  <p>Made by <a href="https://visuaura.com/">VisuAura</a>. The house does not exist; we drew it for this page. MIT licence.</p>
+</footer>
+</body>
+</html>

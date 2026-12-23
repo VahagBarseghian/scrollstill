@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The least that Scrollstill needs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../src/scrollstill.css">
+<script type="module" src="../../src/scrollstill.js"></script>
+<style>
+  body { margin: 0; background: #FFF4E2; color: #101416; font: 18px/1.5 Helvetica, Arial, sans-serif; }
+  h1, p { max-width: 34em; margin: 0; padding: 40px clamp(16px, 5vw, 80px) 0; }
+  h1 { font-weight: 400; font-size: 40px; line-height: 1.1; }
+  p { padding-bottom: 80px; }
+</style>
+</head>
+<body>
+<h1>A house, on the way down</h1>
+<p>Nothing on this page but the sequence, a title, and two paragraphs.</p>
+
+<!-- The markup that the command writes, with its two descriptions filled in. -->
+<section class="scrollstill" data-scrollstill="../../demo/house/1280/###.webp" data-small="../../demo/house/720/###.webp" data-count="64" style="--scrollstill-ratio: 1.6">
+  <div class="scrollstill-stage">
+    <a class="scrollstill-skip" href="#after-pictures">Skip the pictures</a>
+    <img src="../../demo/house/first.webp" width="1280" height="800" alt="The plan of a house: two wings around a court.">
+    <img src="../../demo/house/last.webp" width="1280" height="800" alt="The same house built, seen from above late in the day." loading="lazy">
+    <noscript><div class="scrollstill-sheet" style="--count: 12"><img src="../../demo/house/sheet.webp" width="960" height="7200" alt=""></div></noscript>
+  </div>
+</section>
+
+<p id="after-pictures">Now scroll back up. The house goes with you.</p>
+</body>
+</html>
